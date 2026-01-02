@@ -151,9 +151,12 @@ export function Layout({children}: {children: React.ReactNode}) {
   const nonce = useNonce();
   const {pathname} = useLocation();
   const isCmsRoute = pathname.includes(SANITY_STUDIO_PATH);
+  const htmlLang =
+    data?.locale?.language?.toLowerCase?.() ??
+    DEFAULT_LOCALE.language.toLowerCase();
 
   return (
-    <html lang={data?.locale.language.toLowerCase()}>
+    <html lang={htmlLang}>
       <head>
         <meta charSet="utf-8" />
         <meta content="width=device-width,initial-scale=1" name="viewport" />
@@ -235,6 +238,9 @@ export function ErrorBoundary() {
 }
 
 export const useRootLoaderData = () => {
-  const [root] = useMatches();
-  return root?.data as RootLoaderData;
+  const data = useRouteLoaderData<RootLoaderData>('root');
+  if (!data) {
+    throw new Error('Root loader data is missing');
+  }
+  return data;
 };
